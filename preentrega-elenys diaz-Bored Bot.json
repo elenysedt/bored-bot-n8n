@@ -1,0 +1,272 @@
+{
+  "name": "Bored Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3d18192b-4aa8-4b45-9122-a9acfdb3d960",
+      "name": "Telegram Trigger",
+      "webhookId": "304262b7-677d-4bd0-bc92-abbcde68515b",
+      "credentials": {
+        "telegramApi": {
+          "id": "ifbNFPmLW6xG0lPo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://bored.api.lewagon.com/api/activity?participants={{ $json.message.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        -112
+      ],
+      "id": "88f0f7c4-0dbc-4e10-ac16-beed30b18765",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7fa9e8f9-044e-47a5-a55a-46fbf40c13bd",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "social",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        816,
+        0
+      ],
+      "id": "80d2bafb-2a7c-459e-be07-7ee65b364a91",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "7136860003",
+        "text": "=¡Tengo un plan para compartir!: {{ $json.activity }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1024,
+        -96
+      ],
+      "id": "bd108d08-70be-4153-a81c-bf30391c60c7",
+      "name": "Send a text message",
+      "webhookId": "8c88e803-3089-4129-b0b3-06743e81c49f",
+      "credentials": {
+        "telegramApi": {
+          "id": "ifbNFPmLW6xG0lPo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "7136860003",
+        "text": "=¡Hola! Según lo que me pediste, te sugiero esta actividad: {{ $json.activity }}. ¡Que te diviertas!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1024,
+        96
+      ],
+      "id": "0c13035e-13bd-49eb-81e1-ce6aed879e6c",
+      "name": "Send a text message1",
+      "webhookId": "13165203-a650-4c21-b643-358821f2cde1",
+      "credentials": {
+        "telegramApi": {
+          "id": "ifbNFPmLW6xG0lPo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        608,
+        0
+      ],
+      "id": "48942d83-824c-4602-9568-5fbf5962b140",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e56ff805-a16e-4916-85bb-9c0e30525c2a",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "^[0-9]+$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "5d9bde63-4424-42bb-9f04-c32d75ca2e2d",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "chatId": "7136860003",
+        "text": "¡Hola! ¿Cuántos participantes aburridos hay hoy? Pasame el número y te busco un plan.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        48
+      ],
+      "id": "2c1c311f-5446-4686-a3cd-05b453cd30c5",
+      "name": "Send a text message2",
+      "webhookId": "c062e0fe-299f-4996-acf8-41ae4b773d08",
+      "credentials": {
+        "telegramApi": {
+          "id": "ifbNFPmLW6xG0lPo",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "7d9b71fe-9950-49b0-bde3-23edac560999",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "50e581ea51566f10787e0634eddb0292f60068c44df788e0bfbf8f598c199a23"
+  },
+  "id": "pLGzIXowtVeNVouNbJ3An",
+  "tags": []
+}
